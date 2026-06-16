@@ -1,0 +1,6 @@
+{
+  "_comment": "Copy this file to staff-roles.json and replace the IDs with real Discord role snowflakes (right-click role → Copy ID — Developer Mode must be on). 'name' is just for your own reference; only 'id' is read at runtime.",
+  "roles": [
+    { "id": "747090516205895711", "name": "Support" }
+  ]
+}

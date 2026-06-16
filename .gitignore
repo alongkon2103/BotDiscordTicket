@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.local
+data/
+config/staff-roles.json
+*.log
+.DS_Store
