@@ -74,7 +74,6 @@ async function main() {
     meta.emojis.find((e) => /aclass|logo|check/i.test(e.name)) ||
     meta.emojis[0];
   if (emoji) {
-    variants.th.emoji = emoji.text;
     variants.th.content += "\n\n" + emoji.text + " Server emoji test";
   }
   const imageIds = {};

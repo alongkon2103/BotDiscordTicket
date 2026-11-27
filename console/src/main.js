@@ -408,7 +408,7 @@ function renderLanguageControls() {
   $("#language-order").innerHTML = ordered
     .map(
       (id) =>
-        `<div class="order-row"><label><input type="checkbox" data-enabled="${id}" ${doc.languageOrder.includes(id) ? "checked" : ""} ${doc.defaultLanguage === id ? "disabled" : ""}>${esc(labels[id])}</label><button data-emoji="${id}" class="emoji-choice" title="Emoji ใน dropdown">${emojiHtml(doc.variants[id].emoji) || "—"}</button><button data-up="${id}" class="text-button" title="เลื่อนภาษาขึ้น">↑</button></div>`,
+        `<div class="order-row"><label><input type="checkbox" data-enabled="${id}" ${doc.languageOrder.includes(id) ? "checked" : ""} ${doc.defaultLanguage === id ? "disabled" : ""}>${esc(labels[id])}</label><button data-emoji="${id}" class="emoji-choice" title="Emoji ใน dropdown">${id === "th" && doc.variants[id].emoji === "🇹🇭" ? "TH" : emojiHtml(doc.variants[id].emoji) || "—"}</button><button data-up="${id}" class="text-button" title="เลื่อนภาษาขึ้น">↑</button></div>`,
     )
     .join("");
   document.querySelectorAll("[data-enabled]").forEach(

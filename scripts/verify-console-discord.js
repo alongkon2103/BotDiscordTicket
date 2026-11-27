@@ -63,7 +63,8 @@ async function main() {
     snapshot = state.snapshots[publication.snapshotId];
   assert.equal(message.embeds.length, 0);
   assert.equal(select.options.length, 6);
-  assert.ok(select.options[0].emoji.id);
+  assert.equal(select.options[0].emoji.name, "🇹🇭");
+  assert.match(message.content, /<a?:\w+:\d+> Server emoji test/);
   assert.equal(message.attachments[0].description, "ประกาศภาษาไทย.png");
   assert.ok(/^file-[a-f0-9]{8}\.png$/.test(message.attachments[0].filename));
   const reader = createDropdownReader({
