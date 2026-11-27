@@ -132,3 +132,7 @@ node scripts/check-console-admin-browser.js
 หลังสลับตรวจ `/api/deployment-version` ซึ่งฝัง SHA ตอน build เทียบกับ Git บนเครื่อง, remote, VPS และ build manifest
 การสำรองและการกู้คืนเก็บ source, staged edits, Git HEAD และ build เดิม โดยไม่แก้ schema ฐานข้อมูล
 เก็บ build เดิมและ backup ไว้สำหรับ rollback และเก็บข้อมูล multilingual/media ล่าสุดไว้เสมอ
+
+เปิดใช้งานหน้าแอดมินแล้วที่ https://aclassstore.com/th/admin/discord-studio (website main `bcd7d8e`)
+ทดสอบจริงผ่านทั้งสองธีม มือถือ การอัปโหลด/บันทึก/ลบร่าง การกลับเข้าสู่ระบบ และสิทธิ์ admin-only
+บอทผ่าน 42 tests และตรวจรูปครบ 6 ภาษากับ Discord API; ตัวอย่างยังอยู่ในห้องทดสอบส่วนตัวเท่านั้น
