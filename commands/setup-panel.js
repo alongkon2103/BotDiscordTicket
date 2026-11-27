@@ -15,6 +15,7 @@ const {
 } = require("discord.js")
 const store = require("../lib/store")
 const { panelEmbed, panelButtons } = require("../lib/ui")
+const { ensureParentAccess } = require("../lib/ticket-access")
 
 // Minimum role (by hierarchy position) allowed to deploy the panel.
 // Anyone whose highest role sits at or above this role's position can
@@ -68,6 +69,7 @@ async function execute(interaction) {
     }
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral })
+    await ensureParentAccess(target)
 
     // Best-effort delete of the previous panel — failure is fine
     // (could already be deleted or in a different channel we don't own).
