@@ -12,6 +12,7 @@ const { bootstrap } = require("./lib/bootstrap")
 const setupPanel = require("./commands/setup-panel")
 const products = require("./lib/products")
 const { loadStaffRoleIds } = require("./lib/config")
+const { createMultilingual } = require("./lib/multilingual/runtime")
 
 // ─── Express (existing /assignrole API) ────────────────────────────
 
@@ -61,6 +62,7 @@ const client = new Client({
 })
 
 let botReady = false
+const multilingual = createMultilingual(client)
 
 client.once("ready", async () => {
     console.log(`Logged in as ${client.user.tag}`)
@@ -90,6 +92,10 @@ client.once("ready", async () => {
         }
         botReady = true
         console.log("Bot is ready to handle interactions")
+        if (multilingual) {
+            try { await multilingual.start() }
+            catch (err) { console.error("[console] startup failed:", err.message) }
+        }
     } catch (err) {
         console.error("[startup] bootstrap failed:", err)
         process.exit(1)
@@ -110,6 +116,11 @@ client.on(Events.InteractionCreate, async (interaction) => {
                     .catch(() => {})
             }
             console.warn("[interaction] dropped — bot not ready yet")
+            return
+        }
+
+        if (multilingual && interaction.customId?.startsWith("ml:")) {
+            await multilingual.handleInteraction(interaction)
             return
         }
 
@@ -240,6 +251,7 @@ app.listen(process.env.PORT, () => {
 async function shutdown(signal) {
     console.log(`\n[shutdown] received ${signal}, closing connections...`)
     try {
+        await multilingual?.close()
         await products.disconnect()
     } catch (_) {}
     try {

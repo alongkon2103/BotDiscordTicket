@@ -3,5 +3,12 @@ node_modules/
 .env.local
 data/
 config/staff-roles.json
+/staff-roles.json
 *.log
 .DS_Store
+console-dist/
+data-local/
+/backups/
+/.deploy/
+.superpowers/
+*.deploy.tar
