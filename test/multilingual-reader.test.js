@@ -113,6 +113,17 @@ test("private language changes edit in place, reject other readers and can close
   });
   assert.ok(f.events.some((e) => e[0] === "delete"));
 });
+
+test('private language switches replace video attachments without mentions or embeds', async () => {
+  const f=fixture();
+  f.state.media['b'.repeat(24)]={name:'thai.mp4',type:'video/mp4'};
+  f.state.media['c'.repeat(24)]={name:'english.webm',type:'video/webm'};
+  await f.reader.handle(f.interaction('th'));
+  await f.reader.handle(f.interaction('en'));
+  const edits=f.events.filter(event=>['edit','webhookEdit'].includes(event[0]));
+  assert.deepEqual(edits.map(event=>event[1].files[0].name),['thai.mp4','english.webm']);
+  for(const [,payload] of edits) {assert.deepEqual(payload.attachments,[]);assert.deepEqual(payload.embeds,[]);assert.deepEqual(payload.allowedMentions.parse,[]);}
+});
 test("expired reader opens a new private response; concurrent main selections do not pile up responses", async () => {
   const f = fixture();
   await Promise.all([

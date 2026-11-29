@@ -360,7 +360,7 @@ function renderDocument() {
   editor = null;
   $("#breadcrumb-title").textContent = doc.title;
   $("#document").innerHTML =
-    `<div class="document-heading"><div><p class="eyebrow">จัดการข้อความหลายภาษา</p><input id="title" class="title-input" aria-label="ชื่อข้อความ" maxlength="120" value="${esc(doc.title)}"><p class="muted subtitle">เขียนคำแปลของคุณเอง แล้วให้สมาชิกเลือกอ่านภาษาที่ต้องการ</p></div><div class="document-menu"><button id="duplicate" class="secondary small">ทำสำเนา</button><button id="delete" class="text-button small">ลบร่าง</button></div></div><div class="language-tabs" id="language-tabs"></div><div class="editing-grid"><div class="compose-panel"><div class="panel-heading"><h2 id="language-title"></h2><div class="segmented"><button id="rich-mode" class="active">ตัวแก้ไข</button><button id="source-mode">Markdown</button></div></div><div class="toolbar" id="toolbar"><select id="heading" aria-label="รูปแบบย่อหน้า"><option value="0">ข้อความปกติ</option><option value="1">หัวข้อใหญ่</option><option value="2">หัวข้อกลาง</option><option value="3">หัวข้อย่อย</option></select><span class="toolbar-divider"></span><button data-command="bold" title="ตัวหนา (Ctrl+B)"><b>B</b></button><button data-command="italic" title="ตัวเอียง (Ctrl+I)"><i>I</i></button><button data-command="underline" title="ขีดเส้นใต้"><u>U</u></button><button data-command="strike" title="ขีดทับ"><s>S</s></button><button data-command="spoiler" title="ซ่อนข้อความ Spoiler">▨</button><span class="toolbar-divider"></span><button data-command="bulletList" title="รายการหัวข้อ">• ≡</button><button data-command="orderedList" title="รายการลำดับ">1.</button><button data-command="blockquote" title="อ้างอิง">❞</button><button data-command="code" title="โค้ดในบรรทัด">&lt;/&gt;</button><button data-command="codeBlock" title="บล็อกโค้ด">{ }</button><button id="link" title="เพิ่มลิงก์">↗</button><button id="emoji-picker" title="Emoji ของเซิร์ฟเวอร์">☺</button></div><div id="rich-editor" class="rich-editor"></div><textarea id="source" class="source-editor" spellcheck="false" aria-label="Discord Markdown"></textarea><div class="editor-foot"><span id="char-count"></span><span>รูปแบบข้อความตามที่ Discord รองรับ</span></div><div class="attachments"><div class="attachment-heading"><span>ไฟล์แนบของภาษานี้</span><label class="text-button">＋ เพิ่มไฟล์<input id="upload" type="file" hidden multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.zip,.txt,.csv,.json,.md"></label></div><div id="files"></div><small>สูงสุด 8 MiB ต่อไฟล์ · ไม่เกิน 10 ไฟล์ต่อภาษา</small></div></div><aside class="preview-panel"><div class="panel-heading"><h2>ตัวอย่างใน Discord</h2><span class="preview-label">ไม่มี Embed</span></div><p class="preview-note">${esc(labels[lang])} · แสดงเฉพาะคนที่เลือกภาษา</p><div class="discord-preview"><div class="bot-avatar">A</div><div class="discord-message"><div class="discord-author">AClass <span>APP</span><small>วันนี้</small></div><div id="preview-text" class="preview-text"></div><div id="preview-files"></div><div class="dropdown-preview" id="dropdown-preview"></div></div></div><p class="preview-note" id="page-note"></p><div class="language-settings"><h3>การแสดงผลข้อความนี้</h3><label>ภาษาที่แสดงก่อน<select id="default-language"></select></label><p class="muted">สมาชิกเลือกภาษาอื่นได้โดยไม่เปลี่ยนข้อความของคนอื่น</p><div id="language-order"></div></div></aside></div><section class="publication-section"><h2>ข้อความที่เผยแพร่</h2><div id="publications"></div></section>`;
+    `<div class="document-heading"><div><p class="eyebrow">จัดการข้อความหลายภาษา</p><input id="title" class="title-input" aria-label="ชื่อข้อความ" maxlength="120" value="${esc(doc.title)}"><p class="muted subtitle">เขียนคำแปลของคุณเอง แล้วให้สมาชิกเลือกอ่านภาษาที่ต้องการ</p></div><div class="document-menu"><button id="duplicate" class="secondary small">ทำสำเนา</button><button id="delete" class="text-button small">ลบร่าง</button></div></div><div class="language-tabs" id="language-tabs"></div><div class="editing-grid"><div class="compose-panel"><div class="panel-heading"><h2 id="language-title"></h2><div class="segmented"><button id="rich-mode" class="active">ตัวแก้ไข</button><button id="source-mode">Markdown</button></div></div><div class="toolbar" id="toolbar"><select id="heading" aria-label="รูปแบบย่อหน้า"><option value="0">ข้อความปกติ</option><option value="1">หัวข้อใหญ่</option><option value="2">หัวข้อกลาง</option><option value="3">หัวข้อย่อย</option></select><span class="toolbar-divider"></span><button data-command="bold" title="ตัวหนา (Ctrl+B)"><b>B</b></button><button data-command="italic" title="ตัวเอียง (Ctrl+I)"><i>I</i></button><button data-command="underline" title="ขีดเส้นใต้"><u>U</u></button><button data-command="strike" title="ขีดทับ"><s>S</s></button><button data-command="spoiler" title="ซ่อนข้อความ Spoiler">▨</button><span class="toolbar-divider"></span><button data-command="bulletList" title="รายการหัวข้อ">• ≡</button><button data-command="orderedList" title="รายการลำดับ">1.</button><button data-command="blockquote" title="อ้างอิง">❞</button><button data-command="code" title="โค้ดในบรรทัด">&lt;/&gt;</button><button data-command="codeBlock" title="บล็อกโค้ด">{ }</button><button id="link" title="เพิ่มลิงก์">↗</button><button id="emoji-picker" title="Emoji ของเซิร์ฟเวอร์">☺</button></div><div id="rich-editor" class="rich-editor"></div><textarea id="source" class="source-editor" spellcheck="false" aria-label="Discord Markdown"></textarea><div class="editor-foot"><span id="char-count"></span><span>รูปแบบข้อความตามที่ Discord รองรับ</span></div><div class="attachments"><div class="attachment-heading"><span>ไฟล์แนบของภาษานี้</span><label class="text-button">＋ เพิ่มไฟล์<input id="upload" type="file" hidden multiple accept=".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm,.pdf,.zip,.txt,.csv,.json,.md"></label></div><div id="files"></div><small>รูปภาพ · วิดีโอ MP4/MOV/WebM · ไฟล์เอกสาร<br>สูงสุด 8 MiB ต่อไฟล์ · ไม่เกิน 10 ไฟล์ต่อภาษา</small></div></div><aside class="preview-panel"><div class="panel-heading"><h2>ตัวอย่างใน Discord</h2><span class="preview-label">ไม่มี Embed</span></div><p class="preview-note">${esc(labels[lang])} · แสดงเฉพาะคนที่เลือกภาษา</p><div class="discord-preview"><div class="bot-avatar">A</div><div class="discord-message"><div class="discord-author">AClass <span>APP</span><small>วันนี้</small></div><div id="preview-text" class="preview-text"></div><div id="preview-files"></div><div class="dropdown-preview" id="dropdown-preview"></div></div></div><p class="preview-note" id="page-note"></p><div class="language-settings"><h3>การแสดงผลข้อความนี้</h3><label>ภาษาที่แสดงก่อน<select id="default-language"></select></label><p class="muted">สมาชิกเลือกภาษาอื่นได้โดยไม่เปลี่ยนข้อความของคนอื่น</p><div id="language-order"></div></div></aside></div><section class="publication-section"><h2>ข้อความที่เผยแพร่</h2><div id="publications"></div></section>`;
   if (IN_ADMIN)
     $(".document-heading .eyebrow").textContent = "ชื่อข้อความ (ใช้ภายในทีม)";
   const tools = document.createElement("div");
@@ -623,8 +623,8 @@ async function updatePreview() {
     `<span>${available.map((id) => `${emojiHtml(doc.variants[id].emoji)} ${esc(meta.languages.find((l) => l.id === id).code)}`).join("　") || "เลือกภาษา / Choose language"}</span><b>⌄</b>`;
   $("#page-note").textContent =
     previewChunks[lang].length > 1
-      ? `คำแปล ${previewChunks[lang].length} หน้า · สลับหน้าในข้อความส่วนตัวก้อนเดิม รูปแสดงในหน้าแรก`
-      : "เลือกภาษาจาก dropdown เพื่ออ่านข้อความและรูปส่วนตัว · สลับภาษาในก้อนเดิมได้";
+      ? `คำแปล ${previewChunks[lang].length} หน้า · สลับหน้าในข้อความส่วนตัวก้อนเดิม ไฟล์แนบแสดงในหน้าแรก`
+      : "เลือกภาษาจาก dropdown เพื่ออ่านข้อความและไฟล์แนบส่วนตัว · สลับภาษาในก้อนเดิมได้";
   renderPreviewFiles();
 }
 function renderFiles() {
@@ -649,12 +649,25 @@ function renderFiles() {
   renderPreviewFiles();
 }
 function renderPreviewFiles() {
-  $("#preview-files").innerHTML = doc.variants[lang].files
+  const container = $("#preview-files"),
+    key = JSON.stringify([
+      lang,
+      doc.variants[lang].files.map((id) => [
+        id,
+        state.media[id]?.name,
+        state.media[id]?.type,
+      ]),
+    ]);
+  if (container.dataset.mediaKey === key) return;
+  container.dataset.mediaKey = key;
+  container.innerHTML = doc.variants[lang].files
     .map((id) => {
       const f = state.media[id];
       return f?.type.startsWith("image/")
         ? `<img class="attachment-preview" src="${API_BASE}/media/${id}" alt="${esc(f.name)}">`
-        : `<div class="preview-file">↳ ${esc(f?.name || id)}</div>`;
+        : f?.type.startsWith("video/")
+          ? `<div class="video-attachment"><video class="attachment-preview" controls playsinline preload="metadata" src="${API_BASE}/media/${id}" aria-label="${esc(f.name)}"></video><a class="preview-file" href="${API_BASE}/media/${id}" download="${esc(f.name)}">ดาวน์โหลด ${esc(f.name)}</a></div>`
+          : `<div class="preview-file">↳ ${esc(f?.name || id)}</div>`;
     })
     .join("");
 }

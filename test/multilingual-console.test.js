@@ -142,6 +142,45 @@ test("console authentication, origin, CSRF and uploads are enforced server-side"
   });
   assert.equal(uploaded.status, 200);
   assert.equal((await uploaded.json()).name, "ประกาศ-日本語.txt");
+  const atom = (name, data) => {
+    const size = Buffer.alloc(4);
+    size.writeUInt32BE(8 + data.length);
+    return Buffer.concat([size, Buffer.from(name), data]);
+  };
+  const video = Buffer.concat([
+    Buffer.from("000000186674797069736f6d0000000069736f6d6d703432", "hex"),
+    atom(
+      "moov",
+      atom(
+        "trak",
+        atom(
+          "mdia",
+          atom("hdlr", Buffer.concat([Buffer.alloc(8), Buffer.from("vide")])),
+        ),
+      ),
+    ),
+    atom("mdat", Buffer.from([1])),
+  ]);
+  const videoForm = new FormData();
+  videoForm.append("file", new Blob([video], { type: "video/mp4" }), "ไทย.mp4");
+  const videoResponse = await fetch(url + "/api/media", {
+    method: "POST",
+    headers: { cookie, "x-csrf-token": logged.csrf, origin: url },
+    body: videoForm,
+  });
+  assert.equal(videoResponse.status, 200);
+  const videoInfo = await videoResponse.json();
+  const range = await fetch(url + "/api/media/" + videoInfo.id, {
+    headers: { cookie, range: "bytes=0-7" },
+  });
+  assert.equal(range.status, 206);
+  assert.equal(range.headers.get("content-type"), "video/mp4");
+  assert.equal(range.headers.get("content-range"), "bytes 0-7/" + video.length);
+  assert.equal(range.headers.get("content-disposition"), null);
+  assert.deepEqual(
+    Buffer.from(await range.arrayBuffer()),
+    video.subarray(0, 8),
+  );
   assert.equal(
     (await fetch(url + "/api/media/../../.env", { headers: { cookie } }))
       .status,
