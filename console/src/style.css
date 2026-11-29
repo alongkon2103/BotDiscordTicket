@@ -1133,6 +1133,130 @@ discord-spoiler:hover {
 .spoiler-preview:hover {
   color: inherit;
 }
+.compose-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.compose-tools .secondary,
+.embedded .compose-tools .secondary {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.discord-token.discord-mention,
+.discord-mention {
+  color: var(--link);
+  background: var(--selected);
+  border-radius: 4px;
+  padding: 1px 3px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.mention-popup {
+  position: fixed;
+  z-index: 3000;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+  box-shadow: 0 8px 24px #0002;
+}
+.mention-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mention-close {
+  min-width: 28px;
+  height: 28px;
+  font-size: 20px;
+  color: var(--muted);
+}
+.mention-search {
+  width: 100%;
+  min-height: 40px;
+  margin-bottom: 8px;
+  background: var(--input);
+}
+.mention-types {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.mention-types button {
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mention-types .active {
+  color: var(--link);
+  background: var(--selected);
+}
+.mention-results {
+  overflow: auto;
+  max-height: 240px;
+}
+.mention-option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  gap: 12px;
+  padding: 8px;
+  text-align: left;
+  border-radius: 8px;
+}
+.mention-option:hover,
+.mention-option[aria-selected="true"] {
+  background: var(--selected);
+}
+.mention-symbol {
+  width: 28px;
+  flex: none;
+  text-align: center;
+  color: var(--link);
+  font-size: 18px;
+}
+.mention-option > span:last-child {
+  min-width: 0;
+}
+.mention-option strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mention-option small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.mention-status,
+.mention-empty {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  padding: 8px;
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .compose-panel .panel-heading {
+    flex-wrap: wrap;
+  }
+  .compose-tools {
+    margin-left: auto;
+  }
+}
 :root[data-embedded] {
   --canvas: #060a14;
   --surface: #111827;

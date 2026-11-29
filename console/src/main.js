@@ -3,6 +3,13 @@ import { makeEditor } from "./editor";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { mountAdminTheme } from "./admin-theme";
+import { createMentionUI } from "./mention-ui";
+import {
+  mentionLabel,
+  mentionStart,
+  hasNotifyingMentions,
+  hydrateMentionMembers,
+} from "../../shared/discord-mentions.mjs";
 const IN_ADMIN = location.pathname.startsWith("/api/admin/discord-studio/ui/");
 const API_BASE = IN_ADMIN ? "/api/admin/discord-studio/api" : "/api";
 if (IN_ADMIN) {
@@ -36,9 +43,56 @@ let csrf = "",
   reauthDraft = null,
   loginPending = null,
   editVersion = 0,
-  documentGeneration = 0;
+  documentGeneration = 0,
+  mentionHydration = 0;
+function refreshMentionLabels() {
+  editor?.view.dom
+    .querySelectorAll("[data-discord-token]")
+    .forEach((element) => {
+      const label = mentionLabel(element.dataset.discordToken, meta);
+      if (label) element.textContent = label;
+    });
+  schedulePreview();
+}
+const mentionUI = createMentionUI({
+  getContext: () => ({
+    source,
+    editor,
+    input: $("#source"),
+    catalog: meta || {},
+    key: documentGeneration + ":" + lang,
+    busy,
+  }),
+  lookup: (q) => api("/mentions?q=" + encodeURIComponent(q)),
+  onChange: () => {
+    setDirty();
+    schedulePreview();
+  },
+  onCatalog: refreshMentionLabels,
+});
 marked.use({
   extensions: [
+    {
+      name: "discordMention",
+      level: "inline",
+      start: mentionStart,
+      tokenizer(src, tokens) {
+        const match =
+          /^(?:<@!?\d{17,20}>|<@&\d{17,20}>|<#\d{17,20}>|@(?:everyone|here)\b)/.exec(
+            src,
+          );
+        if (
+          match?.[0].startsWith("@") &&
+          tokens.length &&
+          !/[\s(]$/.test(tokens.at(-1).raw)
+        )
+          return;
+        if (match) return { type: "discordMention", raw: match[0] };
+      },
+      renderer(token) {
+        return `<span class="discord-mention">${esc(mentionLabel(token.raw, meta) || token.raw)}</span>`;
+      },
+    },
     {
       name: "discordUnderline",
       level: "inline",
@@ -145,6 +199,7 @@ async function restoreAfterLogin() {
   $("#toast").className = "";
 }
 async function loginScreen() {
+  mentionUI.hide();
   if (loginPending) return loginPending;
   loginPending = (async () => {
     if (doc && dirty && !reauthDraft)
@@ -300,6 +355,7 @@ function openDoc(value) {
   renderList();
 }
 function renderDocument() {
+  mentionUI.hide();
   editor?.destroy();
   editor = null;
   $("#breadcrumb-title").textContent = doc.title;
@@ -307,6 +363,19 @@ function renderDocument() {
     `<div class="document-heading"><div><p class="eyebrow">จัดการข้อความหลายภาษา</p><input id="title" class="title-input" aria-label="ชื่อข้อความ" maxlength="120" value="${esc(doc.title)}"><p class="muted subtitle">เขียนคำแปลของคุณเอง แล้วให้สมาชิกเลือกอ่านภาษาที่ต้องการ</p></div><div class="document-menu"><button id="duplicate" class="secondary small">ทำสำเนา</button><button id="delete" class="text-button small">ลบร่าง</button></div></div><div class="language-tabs" id="language-tabs"></div><div class="editing-grid"><div class="compose-panel"><div class="panel-heading"><h2 id="language-title"></h2><div class="segmented"><button id="rich-mode" class="active">ตัวแก้ไข</button><button id="source-mode">Markdown</button></div></div><div class="toolbar" id="toolbar"><select id="heading" aria-label="รูปแบบย่อหน้า"><option value="0">ข้อความปกติ</option><option value="1">หัวข้อใหญ่</option><option value="2">หัวข้อกลาง</option><option value="3">หัวข้อย่อย</option></select><span class="toolbar-divider"></span><button data-command="bold" title="ตัวหนา (Ctrl+B)"><b>B</b></button><button data-command="italic" title="ตัวเอียง (Ctrl+I)"><i>I</i></button><button data-command="underline" title="ขีดเส้นใต้"><u>U</u></button><button data-command="strike" title="ขีดทับ"><s>S</s></button><button data-command="spoiler" title="ซ่อนข้อความ Spoiler">▨</button><span class="toolbar-divider"></span><button data-command="bulletList" title="รายการหัวข้อ">• ≡</button><button data-command="orderedList" title="รายการลำดับ">1.</button><button data-command="blockquote" title="อ้างอิง">❞</button><button data-command="code" title="โค้ดในบรรทัด">&lt;/&gt;</button><button data-command="codeBlock" title="บล็อกโค้ด">{ }</button><button id="link" title="เพิ่มลิงก์">↗</button><button id="emoji-picker" title="Emoji ของเซิร์ฟเวอร์">☺</button></div><div id="rich-editor" class="rich-editor"></div><textarea id="source" class="source-editor" spellcheck="false" aria-label="Discord Markdown"></textarea><div class="editor-foot"><span id="char-count"></span><span>รูปแบบข้อความตามที่ Discord รองรับ</span></div><div class="attachments"><div class="attachment-heading"><span>ไฟล์แนบของภาษานี้</span><label class="text-button">＋ เพิ่มไฟล์<input id="upload" type="file" hidden multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.zip,.txt,.csv,.json,.md"></label></div><div id="files"></div><small>สูงสุด 8 MiB ต่อไฟล์ · ไม่เกิน 10 ไฟล์ต่อภาษา</small></div></div><aside class="preview-panel"><div class="panel-heading"><h2>ตัวอย่างใน Discord</h2><span class="preview-label">ไม่มี Embed</span></div><p class="preview-note">${esc(labels[lang])} · แสดงเฉพาะคนที่เลือกภาษา</p><div class="discord-preview"><div class="bot-avatar">A</div><div class="discord-message"><div class="discord-author">AClass <span>APP</span><small>วันนี้</small></div><div id="preview-text" class="preview-text"></div><div id="preview-files"></div><div class="dropdown-preview" id="dropdown-preview"></div></div></div><p class="preview-note" id="page-note"></p><div class="language-settings"><h3>การแสดงผลข้อความนี้</h3><label>ภาษาที่แสดงก่อน<select id="default-language"></select></label><p class="muted">สมาชิกเลือกภาษาอื่นได้โดยไม่เปลี่ยนข้อความของคนอื่น</p><div id="language-order"></div></div></aside></div><section class="publication-section"><h2>ข้อความที่เผยแพร่</h2><div id="publications"></div></section>`;
   if (IN_ADMIN)
     $(".document-heading .eyebrow").textContent = "ชื่อข้อความ (ใช้ภายในทีม)";
+  const tools = document.createElement("div");
+  tools.className = "compose-tools";
+  const segmented = $(".compose-panel .segmented");
+  segmented.replaceWith(tools);
+  const mentionButton = document.createElement("button");
+  mentionButton.id = "mention-picker";
+  mentionButton.type = "button";
+  mentionButton.className = "secondary small";
+  mentionButton.textContent = "@ แท็ก";
+  mentionButton.title = "เลือกสมาชิก ยศ ห้อง @everyone หรือ @here";
+  mentionButton.onmousedown = (event) => event.preventDefault();
+  mentionButton.onclick = mentionUI.open;
+  tools.append(mentionButton, segmented);
   $("#title").oninput = (e) => {
     doc.title = e.target.value;
     $("#breadcrumb-title").textContent = doc.title;
@@ -318,6 +387,15 @@ function renderDocument() {
     doc.variants[lang].content = e.target.value;
     setDirty();
     schedulePreview();
+    mentionUI.refresh();
+  };
+  $("#source").onkeydown = (event) => {
+    if (mentionUI.handleKey(event)) event.preventDefault();
+  };
+  $("#source").onclick = () => mentionUI.refresh();
+  $("#source").onkeyup = (event) => {
+    if (!["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"].includes(event.key))
+      mentionUI.refresh();
   };
   $("#heading").onchange = (e) => {
     const n = Number(e.target.value);
@@ -443,6 +521,7 @@ function renderLanguageControls() {
     .forEach((el) => (el.onclick = () => emojiDialog(true, el.dataset.emoji)));
 }
 function activateLanguage() {
+  mentionUI.hide();
   previewSeq++;
   $("#preview-text").innerHTML = '<p class="preview-empty">กำลังแสดงตัวอย่าง…</p>';
   editor?.destroy();
@@ -454,6 +533,11 @@ function activateLanguage() {
       setDirty();
       schedulePreview();
     },
+    {
+      catalog: () => meta,
+      onCursor: (value) => mentionUI.refresh(value),
+      onKeyDown: mentionUI.handleKey,
+    },
   );
   $("#source").value = doc.variants[lang].content;
   $("#language-title").textContent = labels[lang];
@@ -462,6 +546,18 @@ function activateLanguage() {
   switchMode(source);
   renderFiles();
   schedulePreview();
+  const request = ++mentionHydration,
+    key = documentGeneration + ":" + lang,
+    catalog = meta;
+  hydrateMentionMembers(doc.variants[lang].content, {
+    catalog,
+    lookup: (ids) => api("/mentions?ids=" + ids.join(",")),
+    isCurrent: () =>
+      request === mentionHydration &&
+      catalog === meta &&
+      key === documentGeneration + ":" + lang,
+    onUpdate: refreshMentionLabels,
+  }).catch(() => {});
 }
 function switchMode(next) {
   source = next;
@@ -563,6 +659,7 @@ function renderPreviewFiles() {
     .join("");
 }
 function lockEditing(value) {
+  if (value) mentionUI.hide();
   busy = value;
   const area = $("#document"),
     sidebar = $(".sidebar");
@@ -734,7 +831,7 @@ async function publishDialog(publication) {
   const channels = meta.channels.filter((c) => allowed.includes(c.id));
   const languages = preview.languages.map((id) => labels[id]).join(" · ");
   modal(
-    `<div class="modal-head"><h2>${publication ? "อัปเดตข้อความที่เผยแพร่" : "ส่งข้อความไป Discord"}</h2><button data-close>×</button></div><p class="muted">${esc(capturedDoc.title)} · ${esc(languages)}</p><label>ห้องปลายทาง<select id="publish-channel" ${publication ? "disabled" : ""}>${channels.map((c) => `<option value="${c.id}" ${publication?.channelId === c.id ? "selected" : ""}>#${esc(c.name)}</option>`).join("")}</select></label><div class="publish-summary"><strong>${preview.chunks[capturedDoc.defaultLanguage].length} ข้อความ · ภาษาหลัก ${esc(labels[capturedDoc.defaultLanguage])}</strong><p>คำแปลแสดงเฉพาะคนที่เลือก ไม่มี Embed และไม่เปลี่ยนภาษาของสมาชิกคนอื่น</p></div><label class="check-label"><input type="checkbox" id="ping">อนุญาตให้ mention ในข้อความหลักแจ้งเตือนจริง</label><p class="muted">${state.settings.production ? "ส่งได้เฉพาะห้องในรายการที่เปิดไว้" : "โหมดทดสอบ: ส่งได้เฉพาะห้อง Dev Team/Admin"}</p><div class="modal-actions"><button data-close class="secondary">ยกเลิก</button><button id="confirm-publish" class="primary">${publication?.operation ? "ทำงานต่อ" : "ยืนยัน" + (publication ? "อัปเดต" : "ส่งข้อความ")}</button></div>`,
+    `<div class="modal-head"><h2>${publication ? "อัปเดตข้อความที่เผยแพร่" : "ส่งข้อความไป Discord"}</h2><button data-close>×</button></div><p class="muted">${esc(capturedDoc.title)} · ${esc(languages)}</p><label>ห้องปลายทาง<select id="publish-channel" ${publication ? "disabled" : ""}>${channels.map((c) => `<option value="${c.id}" ${publication?.channelId === c.id ? "selected" : ""}>#${esc(c.name)}</option>`).join("")}</select></label><div class="publish-summary"><strong>${preview.chunks[capturedDoc.defaultLanguage].length} ข้อความ · ภาษาหลัก ${esc(labels[capturedDoc.defaultLanguage])}</strong><p>คำแปลแสดงเฉพาะคนที่เลือกและไม่ส่งแจ้งเตือนซ้ำ</p>${publication ? "<p>การแก้ไขโพสต์เดิมใช้แท็กได้ แต่ Discord อาจไม่ส่งแจ้งเตือนใหม่ หากต้องการแจ้งเตือนให้ส่งเป็นประกาศใหม่</p>" : "<p>เลือกชื่อจากรายการ @ เพื่อสร้างแท็กจริง การแจ้งเตือนขึ้นกับสิทธิ์บอทและการตั้งค่าของสมาชิกใน Discord</p>"}</div><label class="check-label"><input type="checkbox" id="ping" ${!publication && hasNotifyingMentions(capturedDoc.variants[capturedDoc.defaultLanguage].content) ? "checked" : ""}>แจ้งเตือนสมาชิกที่แท็กในข้อความภาษาหลัก</label><p class="muted">${state.settings.production ? "ส่งได้เฉพาะห้องในรายการที่เปิดไว้" : "โหมดทดสอบ: ส่งได้เฉพาะห้อง Dev Team/Admin"}</p><div class="modal-actions"><button data-close class="secondary">ยกเลิก</button><button id="confirm-publish" class="primary">${publication?.operation ? "ทำงานต่อ" : "ยืนยัน" + (publication ? "อัปเดต" : "ส่งข้อความ")}</button></div>`,
   );
   $("#confirm-publish").onclick = () =>
     guard(async () => {

@@ -30,10 +30,27 @@ async function main() {
       },
       messages: { fetch: async (id) => messages.get(id) },
     };
+  const role = {
+    id: "123456789012345678",
+    name: "▸ Member",
+    position: 1,
+    mentionable: true,
+  };
+  const member = {
+    id: "223456789012345678",
+    displayName: "Alex",
+    user: { username: "alex" },
+  };
   const guild = {
     id: "guild",
     name: "AClass · Local Preview",
-    members: { me: {} },
+    members: {
+      me: {},
+      cache: new Map([[member.id, member]]),
+      search: async () => new Map([[member.id, member]]),
+      fetch: async () => member,
+    },
+    roles: { fetch: async () => new Map([[role.id, role]]) },
     emojis: { fetch: async () => new Map() },
     channels: {
       fetch: async (id) => (id ? channel : new Map([[channel.id, channel]])),

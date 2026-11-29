@@ -86,6 +86,18 @@ const input = () => ({
   languageOrder: ["th", "en"],
   variants: { th: { content: "สวัสดี" }, en: { content: "Hello" } },
 });
+
+test("publication notifications honor the checkbox while private translations stay silent", async t => {
+  const f = await fixture(t), content = '<@223456789012345678> <@&123456789012345678> @everyone';
+  const doc = await f.service.saveDocument(null, {...input(), variants: {th: {content}, en: {content}}});
+  const p = await f.service.publish(doc.id, 'channel', undefined, true);
+  assert.deepEqual(f.sent[0].allowedMentions.parse, ['users','roles','everyone']);
+  let privatePayload;
+  await f.service.handleInteraction({customId:`ml:p:${p.id}`, guildId:'guild', message:{id:p.messageIds[0],channelId:'channel'}, values:['en'], user:{id:'reader'}, deferReply:async()=>{}, editReply: async payload => {privatePayload=payload; return {id:'private'};}});
+  assert.deepEqual(privatePayload.allowedMentions.parse, []);
+  await f.service.publish(doc.id, 'channel', undefined, false);
+  assert.deepEqual(f.sent.at(-1).allowedMentions.parse, []);
+});
 test("public dropdown responds privately and isolates unpublished drafts",async t=>{
   const f=await fixture(t),doc=await f.service.saveDocument(null,input()),p=await f.service.publish(doc.id,"channel");
   let payload;const i={customId:`ml:p:${p.id}`,guildId:"guild",message:{id:p.messageIds[0],channelId:"channel"},values:["en"],user:{id:"reader"},deferReply:async x=>assert.equal(x.flags,64),deferUpdate:async()=>{},editReply:async x=>{payload=x;return{id:"private"}}};

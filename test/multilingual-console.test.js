@@ -44,7 +44,11 @@ test("console authentication, origin, CSRF and uploads are enforced server-side"
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const store = createStore(path.join(dir, "state.json"));
   const app = createConsole({
-    service: { store, metadata: async () => ({ settings: {} }) },
+    service: {
+      store,
+      metadata: async () => ({ settings: {} }),
+      mentions: async (query) => ({ query, members: [] }),
+    },
     passwordHash: await hashPassword("correct-password"),
     sessionSecret: "s".repeat(48),
     mediaDir: dir,
@@ -55,6 +59,7 @@ test("console authentication, origin, CSRF and uploads are enforced server-side"
   t.after(() => new Promise((r) => server.close(r)));
   const url = `http://127.0.0.1:${server.address().port}`;
   assert.equal((await fetch(url + "/api/state")).status, 401);
+  assert.equal((await fetch(url + "/api/mentions?q=Alex")).status, 401);
   const session = await fetch(url + "/api/session"),
     info = await session.json();
   let cookie = session.headers.get("set-cookie").split(";")[0];
@@ -85,6 +90,15 @@ test("console authentication, origin, CSRF and uploads are enforced server-side"
     await fetch(url + "/api/session", { headers: { cookie } })
   ).json();
   assert.equal(logged.authenticated, true);
+  const directory = await fetch(
+    url + "/api/mentions?q=Alex&ids=223456789012345678",
+    { headers: { cookie } },
+  );
+  assert.equal(directory.status, 200);
+  assert.deepEqual((await directory.json()).query, {
+    q: "Alex",
+    ids: "223456789012345678",
+  });
   assert.equal(
     (await fetch(url + "/api/state", { headers: { cookie } })).status,
     200,

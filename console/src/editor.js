@@ -1,6 +1,7 @@
 import { Editor, Mark, Node } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
+import { mentionLabel, mentionStart } from "../../shared/discord-mentions.mjs";
 
 function discordMark(name, delimiter, tag) {
   return Mark.create({
@@ -35,6 +36,7 @@ const DiscordToken = Node.create({
   inline: true,
   atom: true,
   addAttributes: () => ({ raw: { default: "" } }),
+  addOptions: () => ({ catalog: () => ({}) }),
   parseHTML: () => [
     {
       tag: "span[data-discord-token]",
@@ -45,7 +47,14 @@ const DiscordToken = Node.create({
     const match = /^<(a?):(\w+):(\d+)>$/.exec(node.attrs.raw);
     return [
       "span",
-      { "data-discord-token": node.attrs.raw, class: "discord-token" },
+      {
+        "data-discord-token": node.attrs.raw,
+        class:
+          "discord-token" +
+          (mentionLabel(node.attrs.raw, this.options.catalog())
+            ? " discord-mention"
+            : ""),
+      },
       ...(match
         ? [
             [
@@ -57,7 +66,10 @@ const DiscordToken = Node.create({
               },
             ],
           ]
-        : [node.attrs.raw]),
+        : [
+            mentionLabel(node.attrs.raw, this.options.catalog()) ||
+              node.attrs.raw,
+          ]),
     ];
   },
   parseMarkdown: (token) => ({
@@ -68,15 +80,23 @@ const DiscordToken = Node.create({
   markdownTokenizer: {
     name: "discordToken",
     level: "inline",
-    start: (src) => src.indexOf("<"),
-    tokenize(src) {
+    start: mentionStart,
+    tokenize(src, tokens) {
       const m =
-        /^<(?:a?:\w+:\d{17,20}|[@#][!&]?\d{17,20}|t:\d+:[tTdDfFR])>/.exec(src);
+        /^(?:<(?:a?:\w+:\d{17,20}|[@#][!&]?\d{17,20}|t:\d+:[tTdDfFR])>|@(?:everyone|here)\b)/.exec(
+          src,
+        );
+      if (
+        m?.[0].startsWith("@") &&
+        tokens.length &&
+        !/[\s(]$/.test(tokens.at(-1).raw)
+      )
+        return;
       if (m) return { type: "discordToken", raw: m[0] };
     },
   },
 });
-export function makeEditor(element, content, onUpdate) {
+export function makeEditor(element, content, onUpdate, handlers = {}) {
   return new Editor({
     element,
     extensions: [
@@ -88,17 +108,22 @@ export function makeEditor(element, content, onUpdate) {
       }),
       discordMark("underline", "__", "u"),
       discordMark("spoiler", "||", "discord-spoiler"),
-      DiscordToken,
+      DiscordToken.configure({ catalog: handlers.catalog || (() => ({})) }),
       Markdown,
     ],
     content,
     contentType: "markdown",
     editorProps: {
+      handleKeyDown: (_view, event) => handlers.onKeyDown?.(event) || false,
       attributes: {
         "aria-label": "ข้อความภาษา / Language content",
         "data-placeholder": "เขียนข้อความสำหรับภาษานี้…",
       },
     },
-    onUpdate: ({ editor }) => onUpdate(editor.getMarkdown()),
+    onUpdate: ({ editor }) => {
+      onUpdate(editor.getMarkdown());
+      handlers.onCursor?.(editor);
+    },
+    onSelectionUpdate: ({ editor }) => handlers.onCursor?.(editor),
   });
 }
