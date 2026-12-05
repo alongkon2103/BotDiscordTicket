@@ -2,6 +2,7 @@ import { Editor, Mark, Node } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { mentionLabel, mentionStart } from "../../shared/discord-mentions.mjs";
+import { normalizeDiscordLinks } from "../../shared/discord-formatting.mjs";
 
 function discordMark(name, delimiter, tag) {
   return Mark.create({
@@ -121,7 +122,7 @@ export function makeEditor(element, content, onUpdate, handlers = {}) {
       },
     },
     onUpdate: ({ editor }) => {
-      onUpdate(editor.getMarkdown());
+      onUpdate(normalizeDiscordLinks(editor.getMarkdown()));
       handlers.onCursor?.(editor);
     },
     onSelectionUpdate: ({ editor }) => handlers.onCursor?.(editor),

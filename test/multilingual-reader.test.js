@@ -86,6 +86,18 @@ test("dropdown creates one private reader, then main dropdown edits the same rea
       .some((c) => c.custom_id.endsWith(":close")),
   );
 });
+
+test("legacy published translations show plain URL links without changing their committed snapshots", async () => {
+  const f = fixture(),
+    url = "https://aclassstore.com/products/ac-magnet";
+  f.snapshot.document.variants.en.content = `**ORDER NOW!**\n[${url}](${url})`;
+  const before = structuredClone(f.state);
+  await f.reader.handle(f.interaction("en"));
+  const payload = f.events.find((event) => event[0] === "edit")[1];
+  assert.equal(payload.content, "**ORDER NOW!**\n<" + url + ">");
+  assert.deepEqual(payload.allowedMentions.parse, []);
+  assert.deepEqual(f.state, before);
+});
 test("private language changes edit in place, reject other readers and can close without changing the public post", async () => {
   const f = fixture();
   await f.reader.handle(f.interaction("en"));
@@ -114,15 +126,24 @@ test("private language changes edit in place, reject other readers and can close
   assert.ok(f.events.some((e) => e[0] === "delete"));
 });
 
-test('private language switches replace video attachments without mentions or embeds', async () => {
-  const f=fixture();
-  f.state.media['b'.repeat(24)]={name:'thai.mp4',type:'video/mp4'};
-  f.state.media['c'.repeat(24)]={name:'english.webm',type:'video/webm'};
-  await f.reader.handle(f.interaction('th'));
-  await f.reader.handle(f.interaction('en'));
-  const edits=f.events.filter(event=>['edit','webhookEdit'].includes(event[0]));
-  assert.deepEqual(edits.map(event=>event[1].files[0].name),['thai.mp4','english.webm']);
-  for(const [,payload] of edits) {assert.deepEqual(payload.attachments,[]);assert.deepEqual(payload.embeds,[]);assert.deepEqual(payload.allowedMentions.parse,[]);}
+test("private language switches replace video attachments without mentions or embeds", async () => {
+  const f = fixture();
+  f.state.media["b".repeat(24)] = { name: "thai.mp4", type: "video/mp4" };
+  f.state.media["c".repeat(24)] = { name: "english.webm", type: "video/webm" };
+  await f.reader.handle(f.interaction("th"));
+  await f.reader.handle(f.interaction("en"));
+  const edits = f.events.filter((event) =>
+    ["edit", "webhookEdit"].includes(event[0]),
+  );
+  assert.deepEqual(
+    edits.map((event) => event[1].files[0].name),
+    ["thai.mp4", "english.webm"],
+  );
+  for (const [, payload] of edits) {
+    assert.deepEqual(payload.attachments, []);
+    assert.deepEqual(payload.embeds, []);
+    assert.deepEqual(payload.allowedMentions.parse, []);
+  }
 });
 test("expired reader opens a new private response; concurrent main selections do not pile up responses", async () => {
   const f = fixture();
